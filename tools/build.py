@@ -22,7 +22,7 @@ def bundle(out):
     (ROOT / "data/scripts.js").write_text(text, encoding="utf-8", newline="\n")
     html = read("index.html").replace('<link rel="stylesheet" href="assets/style.css">',
                                       "<style>" + read("assets/style.css") + "</style>")
-    for name in ["data/course.js", "data/scripts.js", "assets/app.js"]:
+    for name in ["data/course.js", "data/scripts.js", "assets/tutor.js", "assets/app.js"]:
         tag = f'<script src="{name}"></script>'
         if html.count(tag) != 1:
             raise ValueError(f"Missing or duplicate script: {name}")

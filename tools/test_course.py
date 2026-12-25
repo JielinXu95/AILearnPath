@@ -36,6 +36,15 @@ class CourseTests(unittest.TestCase):
             self.assertEqual(len(d["tasks"]), 2)
             self.assertTrue(all(d["tasks"]))
 
+    def test_lesson_plans(self):
+        plans = self.data["days"]
+        self.assertEqual({d["kind"] for d in plans}, {"理论学习", "实训", "理实一体"})
+        for d in plans:
+            steps = d["plan"]
+            self.assertEqual(sum(n for _, n in steps), 45)
+            self.assertTrue(all(label and type(n) is int and n > 0 for label, n in steps))
+            self.assertLessEqual(sum(n for label, n in steps if "回顾" in label), 3)
+
     def test_resource_index(self):
         course = self.data
         usage = {key: [] for key in course["refs"]}

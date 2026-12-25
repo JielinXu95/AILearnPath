@@ -935,14 +935,6 @@ dialog {
   color: #597178;
   margin-top: 3px;
 }
-.plan select {
-  padding: 3px 6px;
-  color: white;
-  background: #214b51;
-  width: auto;
-  border-color: #779398;
-  font-size: 13px;
-}
 .plan .time {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -952,7 +944,7 @@ dialog {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.plan label {
+.plan .period {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1001,4 +993,95 @@ footer a {
   color: #3d5563;
   font-size: 15px;
   line-height: 1.85;
+}
+
+#aiCancel[hidden] {
+  display: none;
+}
+.period strong {
+  font-size: 14px;
+  color: #bcf4de;
+}
+.plan .time {
+  column-gap: 10px;
+}
+.plan .time b {
+  white-space: nowrap;
+}
+.aiBox .aiButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 9px 0;
+}
+.aiBox .aiButtons button {
+  padding: 8px 3px;
+  color: var(--green);
+  background: #f1faf6;
+}
+.aiBox small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.aiBox .plain {
+  padding: 2px;
+}
+#dlg .tutorHint {
+  color: #49646a;
+  font-size: 14px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#dlg .tutorInfo {
+  background: #eff8f5;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+#dlg .tutorInfo summary {
+  color: var(--green);
+}
+#dlg .tutorInfo code {
+  overflow-wrap: anywhere;
+}
+#dlg .tutorStatus {
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+#dlg .tutorStatus.error {
+  color: #ac322b;
+}
+#dlg .reply {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+#dlg .reply:not(:empty) {
+  background: #f4f8fa;
+  padding: 14px;
+  border-radius: 10px;
+}
+#dlg .aiQuery {
+  min-height: 120px;
+}
+#dlg .tutorForm label {
+  margin-top: 10px;
+}
+#dlg .tutorForm input {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .days button span {
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+}
+@media print {
+  .aiBox,
+  #dlg {
+    display: none !important;
+  }
 }

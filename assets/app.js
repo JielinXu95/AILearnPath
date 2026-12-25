@@ -11,6 +11,9 @@ const esc = (v) =>
     (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x],
   );
 const svg = {
+  ai: 'M4 4h16v13H9l-5 4z M9 10.5h6 M12 7.5v6',
+  config:
+    'M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   course: 'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4z M12 7v13',
   cases: 'M3 5h7l2 3h9v12H3z M7 12h10 M7 16h6',
   library: 'M4 4v16M8 4v16M12 5l2 15M16 4l4 15',
@@ -162,7 +165,11 @@ function checkData(x) {
     x.items.concat(x.removed).some((a) => !x.groups.includes(a.group))
   )
     throw Error('专题有误');
-  return { ...x, done: [...new Set(x.done)] };
+  // Accept earlier backups, retain learning data only and normalize the lesson length.
+  const clean = empty();
+  for (const field of ['day', 'marks', 'notes', 'items', 'groups', 'removed']) clean[field] = x[field];
+  clean.done = [...new Set(x.done)];
+  return clean;
 }
 
 try {
@@ -225,6 +232,17 @@ function chrome() {
       ),
     )
     .join('');
+  $('#nav').insertAdjacentHTML(
+    'beforeend',
+    B(
+      'config',
+      ico('config') +
+        'AI 设置' +
+        '<small class="end">' +
+        (Tutor.connected() ? '已连接' : '未连接') +
+        '</small>',
+    ),
+  );
   $('#bar').innerHTML =
     B('menu', ico('menu'), 'plain', 'id="menu" aria-label="打开目录"') +
     '<span id="crumb">' +
@@ -328,7 +346,7 @@ function course() {
       '<details class="demo" open><summary>随堂实验 · 调整分类阈值</summary><p class="sub">10 个模拟样本中仅 1 个是数字 3。拖动阈值，看模型何时会漏掉它。</p><input type="range" id="range" min="0" max="100" value="80" aria-label="分类阈值"><div id="metrics"></div></details>';
   if (i === 14 || i === 12) lesson += traceBox();
   lesson +=
-    '<h3>动手实验</h3>' +
+    (d.kind === '理论学习' ? '<h3>随堂练习</h3>' : '<h3>动手实验</h3>') +
     tasks(i) +
     '<div class="pass"><b>验收标准</b>' +
     esc(d.check) +
@@ -349,15 +367,22 @@ function course() {
                 ? 'mini_agent.py'
                 : '';
   let aside =
-    '<div class="aside"><section class="panel plan"><label for="duration"><b>课时安排</b><select id="duration">' +
-    [40, 45, 50, 60].map((m) => option(m, m + ' 分钟', S.minutes === m)).join('') +
-    '</select></label><div class="time">' +
-    schedule()
-      .map(([name, v]) => '<span>' + name + '</span><b>' + v + ' 分钟</b>')
-      .join('') +
+    '<div class="aside"><section class="panel plan"><div class="period"><b>' +
+    d.kind +
+    '</b><strong>45 分钟</strong></div><div class="time">' +
+    d.plan.map(([name, v]) => '<span>' + name + '</span><b>' + v + ' 分钟</b>').join('') +
     '</div><div class="row"><span>第 ' +
     (i + 1) +
     ' / 64 课时</span><span>每周 4 课时</span></div></section>';
+  aside +=
+    '<section class="panel aiBox"><div class="row"><b>AI 助教</b>' +
+    B('config', ico('config', 15) + '接口设置', 'plain') +
+    '</div><div class="aiButtons">' +
+    B('ask', ico('ai', 16) + '本课提问') +
+    B('feedback', '练习反馈') +
+    '</div><small>' +
+    (Tutor.connected() ? '已连接 · ' + esc(Tutor.model()) : '选配功能 · 不影响离线学习') +
+    '</small></section>';
   aside +=
     '<section class="panel"><div class="row"><b>学习笔记</b><span id="saved" class="savebadge">本机自动保存</span></div><textarea id="note" class="note" aria-label="本课笔记" placeholder="记录实验结果、遇到的问题和下一步…">' +
     esc(S.notes[i]) +
@@ -399,7 +424,9 @@ function course() {
             '第 ' +
             (j + 1) +
             ' 课时' +
-            (cases.some((x) => x.idx === n) ? '　·　案例' : '') +
+            ' · ' +
+            days[n].kind +
+            (cases.some((x) => x.idx === n) ? ' · 案例' : '') +
             '</span><b>' +
             days[n].title +
             '</b>',
@@ -418,16 +445,6 @@ function course() {
     '</div>'
   );
 }
-function schedule() {
-  const study = 5 * Math.round(S.minutes / 20);
-  return [
-    ['回顾问题', 5],
-    ['学习与选读', study],
-    ['动手实验', S.minutes - study - 10],
-    ['验收与笔记', 5],
-  ];
-}
-
 function threshold() {
   let t = Number($('#range').value),
     hit = t <= 65 ? 1 : 0,
@@ -896,6 +913,10 @@ function search() {
 function handle(code) {
   const [a, id] = code.split(':'),
     i = +id;
+  if (['config', 'ask', 'feedback'].includes(a)) {
+    $('#rail').classList.remove('open');
+    return Tutor.open(a, days[S.day]);
+  }
   if (Object.hasOwn(names, a)) return jump(a);
   if (a === 'day' || a === 'case') {
     jump('course', i);
@@ -960,8 +981,8 @@ function handle(code) {
           '　' +
           topics[wk(j) - 1] +
           '　·　' +
-          S.minutes +
-          ' 分钟 · Jielin Xu' +
+          d.kind +
+          ' · 45 分钟 · Jielin Xu' +
           '</small><h2>' +
           d.title +
           '</h2><p>' +
@@ -969,12 +990,10 @@ function handle(code) {
           '</p><p>' +
           esc(d.concept) +
           '</p><p>' +
-          schedule()
-            .map(([k, m]) => k + ' ' + m + ' 分钟')
-            .join('　') +
+          d.plan.map(([k, m]) => k + ' ' + m + ' 分钟').join('　') +
           '</p><h3>阅读与查阅</h3>' +
           d.refs.map(([k, t]) => reading(k, t)).join('') +
-          '<h3>动手实验</h3>' +
+          (d.kind === '理论学习' ? '<h3>随堂练习</h3>' : '<h3>动手实验</h3>') +
           tasks(j) +
           '<div class="pass">' +
           esc(d.check) +
@@ -1166,11 +1185,6 @@ document.addEventListener('input', (e) => {
   }
 });
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'duration') {
-    S.minutes = +e.target.value;
-    save();
-    render();
-  }
   if (e.target.id === 'filter') {
     filter = e.target.value;
     results();
