@@ -1,5 +1,7 @@
 # AILearnPath · AI 研习室
 
+[在线学习](https://jielinxu95.github.io/AILearnPath/)　·　[下载离线版](https://jielinxu95.github.io/AILearnPath/downloads/)　·　[发行说明](https://github.com/JielinXu95/AILearnPath/releases/tag/v1.0.0)
+
 **系统作者与版权人 Jielin Xu**　·　**16 周 × 4 课时**　·　**中文**　·　[Apache-2.0](LICENSE)
 
 从十个数字的分类实验开始，逐步写出一个能检索讲义、调用工具、引用原文和说明证据缺口的 AI 助手。适合学过少量 Python、希望理解智能体内部机制的学习者，也可用于一学期的计算机实践课。
