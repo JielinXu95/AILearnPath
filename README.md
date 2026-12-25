@@ -68,18 +68,44 @@ python lora_demo.py --check
 - 进度保存在浏览器本地存储。系统没有自动云同步。浏览器、文件位置、端口或隐私模式变更都可能影响读取。换设备或升级前，从「备份」导出完整 JSON。导入前先看摘要，确认后会替换当前记录。
 - Markdown 适合阅读，恢复进度请用 JSON。请妥善保管备份，避免把个人笔记、密钥、模型文件和实验数据提交到仓库。
 
-## 维护和构建
+## 维护与构建
 
-修改课程请编辑 [data/course.js](data/course.js)。`days` 每四项为一周，案例 `idx` 和资源 `uses` 使用从零开始的课时编号。扩充知识优先使用页面的知识库。改变课时顺序前，请设计进度迁移或更换存储版本。
+### 项目文件结构
 
-页面结构、样式和交互分别在 [index.html](index.html)、[assets/style.css](assets/style.css)、[assets/app.js](assets/app.js)。以 [labs](labs) 内的 Python 文件为准，修改后从项目根目录运行以下命令。
+| 文件或目录 | 用途 |
+| --- | --- |
+| [`index.html`](index.html) | 学习系统入口与页面结构 |
+| [`assets/style.css`](assets/style.css) | 界面样式与移动端布局 |
+| [`assets/app.js`](assets/app.js) | 页面交互、学习进度与知识库管理 |
+| [`data/course.js`](data/course.js) | 课程内容、案例与资源索引 |
+| [`data/scripts.js`](data/scripts.js) | 构建时自动生成的实验脚本，供页面展示和下载 |
+| [`labs/`](labs/) | Python 实验源代码 |
+| [`tools/`](tools/) | 构建与自动化测试工具 |
+
+### 课程维护
+
+个人补充资料可以直接添加到「知识库」。修改主线课程时，请编辑 `data/course.js` 中的以下字段。
+
+- `days` 按顺序保存课时，每 4 个课时为一周。
+- `idx` 指定案例对应的课时编号。
+- `uses` 列出使用该资源的所有课时编号。
+
+**课时编号从 0 开始。** 例如，第 2 周的第 1 课时对应编号 `4`。调整课时顺序时，请同步更新案例和资源索引，并迁移已有学习进度或启用新的存储版本，避免笔记与课时错位。
+
+### 构建与测试
+
+修改实验时，请编辑 `labs/` 下的 Python 源文件。构建会覆盖 `data/scripts.js` 中的内容。
+
+在项目根目录依次运行以下命令。
 
 ```sh
 python tools/build.py
 python tools/test_course.py
 ```
 
-构建会同步下载脚本到 `data/scripts.js`，并生成含许可和署名的 `dist/AILearnPath.html`。自动测试核对课程结构、资源映射和离线实验，不验证第三方网站实时可用性。发布前再按 [验收清单](docs/verification.md) 检查交互。
+构建脚本会同步实验代码，并生成包含署名与许可证的单文件版 `dist/AILearnPath.html`。
+
+自动化测试会检查课程结构、资源索引和离线实验。发布前，请按[验收清单](docs/verification.md)检查页面交互，并人工核对第三方链接是否可访问。
 
 ## 版权
 
